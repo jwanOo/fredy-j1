@@ -18,7 +18,7 @@ import {
   Toast,
   Typography,
 } from '@douyinfe/semi-ui-19';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconEdit, IconRefresh, IconTick } from '@douyinfe/semi-icons';
 
 import { SegmentPart } from '../../../components/segment/SegmentPart';
 import SettingsSaveBar from '../../../components/settingsShell/SettingsSaveBar.jsx';
@@ -27,6 +27,7 @@ import { errorMessage } from '../../../services/xhr';
 import { useActions, useSelector, useIsLoading } from '../../../services/state/store';
 import { useTranslation } from '../../../services/i18n/i18n.jsx';
 import { previewApplicationTemplate } from '../../../services/applicationClient.js';
+import AutoApplySection from './AutoApplySection.jsx';
 import {
   LETTER_LANGUAGES,
   PLACEHOLDER_CATALOG,
@@ -83,9 +84,25 @@ export default function ApplicationPage() {
   const actions = useActions();
 
   const storedProfile = useSelector((state) => state.userSettings.settings.applicant_profile);
+  const storedProfiles = useSelector((state) => state.userSettings.settings.applicant_profiles);
+  const storedActiveProfile = useSelector((state) => state.userSettings.settings.active_profile);
   const storedTemplates = useSelector((state) => state.userSettings.settings.application_templates);
   const savingProfile = useIsLoading(actions.userSettings.setApplicantProfile);
   const savingTemplates = useIsLoading(actions.userSettings.setApplicationTemplates);
+
+  const profileNames = useMemo(() => (storedProfiles ? Object.keys(storedProfiles) : []), [storedProfiles]);
+  const hasMultipleProfiles = profileNames.length > 0;
+  const [activeProfileName, setActiveProfileName] = useState(storedActiveProfile ?? profileNames[0] ?? '');
+  const [newProfileName, setNewProfileName] = useState('');
+  const [renamingProfile, setRenamingProfile] = useState(null);
+  const [renameValue, setRenameValue] = useState('');
+
+  const resolvedStoredProfile = useMemo(() => {
+    if (hasMultipleProfiles && activeProfileName && storedProfiles?.[activeProfileName]) {
+      return storedProfiles[activeProfileName];
+    }
+    return storedProfile;
+  }, [hasMultipleProfiles, activeProfileName, storedProfiles, storedProfile]);
 
   const [profile, setProfile] = useState({});
   const [overrides, setOverrides] = useState({});
@@ -115,8 +132,14 @@ export default function ApplicationPage() {
   const [placeholdersOpen, setPlaceholdersOpen] = useState(false);
 
   useEffect(() => {
-    setProfile(storedProfile ?? {});
-  }, [storedProfile]);
+    setProfile(resolvedStoredProfile ?? {});
+  }, [resolvedStoredProfile]);
+
+  useEffect(() => {
+    if (storedActiveProfile && storedActiveProfile !== activeProfileName) {
+      setActiveProfileName(storedActiveProfile);
+    }
+  }, [storedActiveProfile]);
 
   useEffect(() => {
     setOverrides(storedTemplates ?? {});
@@ -247,8 +270,8 @@ export default function ApplicationPage() {
   // Memoised because both sides can be large - six templates at up to 20 000 characters each - and
   // an unmemoised comparison runs on every keystroke in the editor.
   const profileDirty = useMemo(
-    () => JSON.stringify(compactProfile(profile)) !== JSON.stringify(compactProfile(storedProfile)),
-    [profile, storedProfile],
+    () => JSON.stringify(compactProfile(profile)) !== JSON.stringify(compactProfile(resolvedStoredProfile)),
+    [profile, resolvedStoredProfile],
   );
   const templatesDirty = useMemo(
     () => JSON.stringify(overrides) !== JSON.stringify(storedTemplates ?? {}),
@@ -265,7 +288,7 @@ export default function ApplicationPage() {
    * @returns {void}
    */
   const discard = () => {
-    setProfile(storedProfile ?? {});
+    setProfile(resolvedStoredProfile ?? {});
     setOverrides(storedTemplates ?? {});
   };
 
@@ -273,7 +296,12 @@ export default function ApplicationPage() {
     try {
       if (profileDirty) {
         const anyValue = Object.values(profile).some((value) => value != null && String(value).trim().length > 0);
-        await actions.userSettings.setApplicantProfile(anyValue ? profile : null);
+        if (hasMultipleProfiles && activeProfileName) {
+          const updated = { ...(storedProfiles ?? {}), [activeProfileName]: anyValue ? profile : null };
+          await actions.userSettings.setApplicantProfiles(updated, activeProfileName);
+        } else {
+          await actions.userSettings.setApplicantProfile(anyValue ? profile : null);
+        }
       }
       if (templatesDirty) {
         await actions.userSettings.setApplicationTemplates(Object.keys(overrides).length > 0 ? overrides : null);
@@ -300,7 +328,130 @@ export default function ApplicationPage() {
     <div className="settingsShell__page applicationPage">
       {/* The only place in the interface that connects this page to the button it feeds. */}
       <p className="settingsShell__pageIntro">{t('settings.application.pageIntro')}</p>
+      <AutoApplySection />
       <div className="settingsShell__groupTitle">{t('settings.application.groupProfile')}</div>
+
+      <div className="applicationPage__profiles">
+        {hasMultipleProfiles && (
+          <div className="applicationPage__profiles-list">
+            <RadioGroup
+              type="button"
+              value={activeProfileName}
+              onChange={(e) => {
+                const name = e.target.value;
+                setActiveProfileName(name);
+                setProfile(storedProfiles?.[name] ?? {});
+                actions.userSettings.setActiveProfile(name);
+              }}
+            >
+              {profileNames.map((name) => (
+                <Radio key={name} value={name}>
+                  {name}
+                </Radio>
+              ))}
+            </RadioGroup>
+            {renamingProfile ? (
+              <div className="applicationPage__profiles-rename">
+                <Input
+                  value={renameValue}
+                  onChange={setRenameValue}
+                  style={{ width: 160 }}
+                  autoFocus
+                  onEnterPress={async () => {
+                    const trimmed = renameValue.trim();
+                    if (!trimmed || trimmed === renamingProfile) {
+                      setRenamingProfile(null);
+                      return;
+                    }
+                    if (profileNames.includes(trimmed)) {
+                      Toast.warning(t('settings.application.profileExists', { name: trimmed }));
+                      return;
+                    }
+                    const updated = {};
+                    for (const key of profileNames) {
+                      updated[key === renamingProfile ? trimmed : key] = storedProfiles[key];
+                    }
+                    const newActive = activeProfileName === renamingProfile ? trimmed : activeProfileName;
+                    await actions.userSettings.setApplicantProfiles(updated, newActive);
+                    setActiveProfileName(newActive);
+                    setRenamingProfile(null);
+                    Toast.success(
+                      t('settings.application.profileRenamed', { oldName: renamingProfile, newName: trimmed }),
+                    );
+                  }}
+                />
+                <Button
+                  icon={<IconTick />}
+                  theme="borderless"
+                  size="small"
+                  disabled={!renameValue.trim() || renameValue.trim() === renamingProfile}
+                  onClick={async () => {
+                    const trimmed = renameValue.trim();
+                    if (!trimmed || trimmed === renamingProfile) {
+                      setRenamingProfile(null);
+                      return;
+                    }
+                    if (profileNames.includes(trimmed)) {
+                      Toast.warning(t('settings.application.profileExists', { name: trimmed }));
+                      return;
+                    }
+                    const updated = {};
+                    for (const key of profileNames) {
+                      updated[key === renamingProfile ? trimmed : key] = storedProfiles[key];
+                    }
+                    const newActive = activeProfileName === renamingProfile ? trimmed : activeProfileName;
+                    await actions.userSettings.setApplicantProfiles(updated, newActive);
+                    setActiveProfileName(newActive);
+                    setRenamingProfile(null);
+                    Toast.success(
+                      t('settings.application.profileRenamed', { oldName: renamingProfile, newName: trimmed }),
+                    );
+                  }}
+                />
+              </div>
+            ) : (
+              <Button
+                icon={<IconEdit />}
+                theme="borderless"
+                size="small"
+                onClick={() => {
+                  setRenamingProfile(activeProfileName);
+                  setRenameValue(activeProfileName);
+                }}
+              >
+                {t('settings.application.renameProfile')}
+              </Button>
+            )}
+          </div>
+        )}
+        <div className="applicationPage__profiles-add">
+          <Input
+            value={newProfileName}
+            onChange={setNewProfileName}
+            placeholder={t('settings.application.newProfileName')}
+            style={{ width: 200 }}
+          />
+          <Button
+            disabled={!newProfileName.trim()}
+            onClick={async () => {
+              const name = newProfileName.trim();
+              if (!name) return;
+              if (profileNames.includes(name)) {
+                Toast.warning(t('settings.application.profileExists', { name }));
+                return;
+              }
+              const updated = { ...(storedProfiles ?? {}), [name]: hasMultipleProfiles ? {} : (storedProfile ?? {}) };
+              await actions.userSettings.setApplicantProfiles(updated, name);
+              setActiveProfileName(name);
+              setProfile(hasMultipleProfiles ? {} : (storedProfile ?? {}));
+              setNewProfileName('');
+              Toast.success(t('settings.application.profileCreated', { name }));
+            }}
+          >
+            {hasMultipleProfiles ? t('settings.application.addProfile') : t('settings.application.createProfile')}
+          </Button>
+        </div>
+      </div>
       <SegmentPart name={t('settings.application.contact')} helpText={t('settings.application.contactHelp')}>
         <div className="applicationPage__grid">
           <Input

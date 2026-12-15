@@ -117,6 +117,16 @@
                                         {{#if this.fredyUrl}}
                                         <a href="{{this.fredyUrl}}" class="btn" style="background:#1a6fff;color:#ffffff;margin-left:8px;" target="_blank">Open in Fredy</a>
                                         {{/if}}
+                                        {{#if this.canApply}}
+                                        {{#if this.applyUrl}}
+                                        <a href="{{this.applyUrl}}" class="btn" style="background:#ff6b35;color:#ffffff;margin-left:8px;" target="_blank">&#9889; Apply</a>
+                                        {{else if this.applyFormUrl}}
+                                        <a href="{{this.applyFormUrl}}" class="btn" style="background:#ff6b35;color:#ffffff;margin-left:8px;" target="_blank">&#9889; Apply</a>
+                                        {{/if}}
+                                        {{/if}}
+                                        {{#if this.autoApplied}}
+                                        <span class="btn" style="background:#1f8f4e;color:#ffffff;margin-left:8px;">&#10003; Applied automatically{{#if this.autoAppliedAs}} as {{this.autoAppliedAs}}{{/if}}</span>
+                                        {{/if}}
                                         <!--<![endif]-->
                                     </td>
                                 </tr>

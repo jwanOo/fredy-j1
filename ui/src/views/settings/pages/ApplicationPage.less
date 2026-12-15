@@ -6,6 +6,41 @@
 @import '../../../tokens.less';
 
 .applicationPage {
+  &__autoApply {
+    display: flex;
+    flex-wrap: wrap;
+    gap: @space-2;
+    align-items: center;
+    padding-bottom: @space-1;
+  }
+
+  &__profiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: @space-2;
+    align-items: center;
+    padding: 0 0 @space-3;
+  }
+
+  &__profiles-list {
+    display: flex;
+    gap: @space-2;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  &__profiles-rename {
+    display: flex;
+    gap: @space-1;
+    align-items: center;
+  }
+
+  &__profiles-add {
+    display: flex;
+    gap: @space-2;
+    align-items: center;
+  }
+
   &__grid {
     display: grid;
     // Two columns where there is room, one on a phone. The fields are short and pairing them keeps

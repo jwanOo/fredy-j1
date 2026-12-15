@@ -3,13 +3,18 @@
  * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
  */
 
-import { Button, Dropdown, Tooltip } from '@douyinfe/semi-ui-19';
-import { IconChevronLeft, IconDelete, IconRefresh } from '@douyinfe/semi-icons';
+import { useEffect, useRef, useState } from 'react';
+import { Button, Dropdown, Modal, Toast, Tooltip } from '@douyinfe/semi-ui-19';
+import { IconChevronLeft, IconDelete, IconRefresh, IconSend } from '@douyinfe/semi-icons';
 
 import { IconCopy, IconExternal, IconMore, IconStar } from '../../../components/icons/StrokeIcons.jsx';
 import { providerName } from '../listingFacts.js';
 import { useTranslation } from '../../../services/i18n/i18n.jsx';
+import { applyToListing } from '../../../services/applicationClient.js';
+import { useSelector } from '../../../services/state/store.js';
 import './ListingActionBar.less';
+
+const APPLY_PROVIDERS = new Set(['livingInBerlin', 'adler', 'stadtUndLand']);
 
 /**
  * The one row of controls the detail page acts through.
@@ -29,12 +34,34 @@ import './ListingActionBar.less';
  * @param {() => void} props.onBack
  * @param {() => void} props.onWatch
  * @param {() => void} props.onApply - Opens the application letter dialog.
- * @param {() => void} props.onDelete
+ * @param {() => void} props.onDelete - Opens the deletion dialog (soft or hard).
  * @param {() => void} props.onReactivate
+ * @param {() => void} [props.onOpenOriginal] - Called when the user clicks the portal link.
+ * @param {(status: string) => void} [props.onApplied] - Called after a one-tap application was sent,
+ *   with the listing's new status.
+ * @param {boolean} [props.quickApplyRequested] - Open the quick-apply confirmation once, e.g. when
+ *   the page was reached through the "Apply" button of a notification email.
+ * @param {() => void} [props.onQuickApplyHandled] - Called once the requested confirmation was shown.
  * @returns {React.ReactElement}
  */
-export default function ListingActionBar({ listing, onBack, onWatch, onApply, onDelete, onReactivate }) {
+export default function ListingActionBar({
+  listing,
+  onBack,
+  onWatch,
+  onApply,
+  onDelete,
+  onReactivate,
+  onOpenOriginal,
+  onApplied,
+  quickApplyRequested = false,
+  onQuickApplyHandled,
+}) {
   const t = useTranslation();
+  const [applying, setApplying] = useState(false);
+  const canQuickApply = APPLY_PROVIDERS.has(listing?.provider);
+  const settings = useSelector((state) => state.userSettings.settings);
+  // Who the application goes out as. Shown before sending, since several people share the account.
+  const activeProfileName = settings?.applicant_profiles ? (settings?.active_profile ?? null) : null;
   const watched = listing?.isWatched === 1;
   const watchLabel = watched ? t('listing.detail.watched') : t('listing.detail.watch');
   // Naming the portal turns "open listing" from a promise into a destination, which matters for a
@@ -43,6 +70,56 @@ export default function ListingActionBar({ listing, onBack, onWatch, onApply, on
     ? t('listing.detail.openInPortal', { portal: providerName(listing.provider) })
     : t('listing.detail.openListing');
 
+  const runQuickApply = async () => {
+    setApplying(true);
+    try {
+      const result = await applyToListing(listing.id);
+      if (result.ok) {
+        if (result.prefillUrl) {
+          window.open(result.prefillUrl, '_blank', 'noopener');
+          Toast.success(t('listing.application.prefilled'));
+        } else {
+          Toast.success(
+            result.profileName
+              ? t('listing.application.sentAs', { name: result.profileName })
+              : t('listing.application.sent'),
+          );
+          if (result.listingStatus) onApplied?.(result.listingStatus);
+        }
+      } else {
+        Toast.error(result.error || t('listing.application.sendFailed'));
+      }
+    } catch {
+      Toast.error(t('listing.application.sendFailed'));
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  // Approve-per-listing: nothing is sent without this confirmation, which names the profile.
+  const confirmQuickApply = () => {
+    Modal.confirm({
+      title: t('listing.application.quickApplyConfirmTitle'),
+      content: activeProfileName
+        ? t('listing.application.quickApplyConfirmAs', {
+            name: activeProfileName,
+            portal: providerName(listing.provider),
+          })
+        : t('listing.application.quickApplyConfirm', { portal: providerName(listing.provider) }),
+      okText: t('listing.application.quickApply'),
+      cancelText: t('listing.application.close'),
+      onOk: runQuickApply,
+    });
+  };
+
+  // Opened from an email link (`?apply=1`): ask once, as soon as the listing is there.
+  const handledRequest = useRef(false);
+  useEffect(() => {
+    if (!quickApplyRequested || handledRequest.current || !listing?.id) return;
+    handledRequest.current = true;
+    if (canQuickApply) confirmQuickApply();
+    onQuickApplyHandled?.();
+  }, [quickApplyRequested, listing?.id, canQuickApply]);
   const overflow = (
     <Dropdown.Menu>
       {listing?.is_active === 0 && (
@@ -87,6 +164,7 @@ export default function ListingActionBar({ listing, onBack, onWatch, onApply, on
         rel="noopener noreferrer"
         className="listing-actionbar__open"
         title={openLabel}
+        onClick={() => onOpenOriginal?.()}
       >
         <IconExternal />
         <span className="listing-actionbar__open-label">{openLabel}</span>
@@ -109,6 +187,19 @@ export default function ListingActionBar({ listing, onBack, onWatch, onApply, on
       <Button className="listing-actionbar__primary" icon={<IconCopy />} onClick={onApply} theme="solid" type="primary">
         {t('listing.application.action')}
       </Button>
+
+      {canQuickApply && (
+        <Button
+          className="listing-actionbar__quick-apply"
+          icon={<IconSend />}
+          loading={applying}
+          onClick={confirmQuickApply}
+          theme="light"
+          style={{ color: '#ff6b35', borderColor: '#ff6b35', marginLeft: 8 }}
+        >
+          {t('listing.application.quickApply')}
+        </Button>
+      )}
     </div>
   );
 }

@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, useNavigate } from 'react-router';
+import { useParams, useNavigate, useSearchParams } from 'react-router';
 import { useSelector, useActions } from '../../services/state/store.js';
 import { Banner, Button, Space, Spin, Toast, Typography } from '@douyinfe/semi-ui-19';
 
@@ -88,6 +88,10 @@ export default function ListingDetail() {
   const t = useTranslation();
   const { listingId } = useParams();
   const navigate = useNavigate();
+  // `?apply=1` comes from the "Apply" button of a notification email: open the quick-apply
+  // confirmation once the listing has loaded.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const quickApplyRequested = searchParams.get('apply') === '1';
   const actions = useActions();
   const {
     isComplete: calculatorComplete,
@@ -530,6 +534,23 @@ export default function ListingDetail() {
         onApply={() => setApplicationVisible(true)}
         onDelete={requestDeletion}
         onReactivate={handleReactivate}
+        onOpenOriginal={() => {
+          // Opening the advert is looking at it, not applying: "applied" hides a listing from the
+          // overview, and it used to be set here, so flats nobody had applied to disappeared. It is
+          // only ever set by an application (Quick Apply, automatic, or "Copy and mark as applied").
+          // A status the user already chose (applied, rejected, ...) is never overwritten.
+          if (listing.status?.status) return;
+          actions.listingsData.setCurrentListingStatus('viewed');
+          actions.listingsData.setListingStatus(listing.id, 'viewed').catch(() => {});
+        }}
+        onApplied={(status) => actions.listingsData.setCurrentListingStatus(status)}
+        quickApplyRequested={quickApplyRequested}
+        onQuickApplyHandled={() => {
+          // Drop the flag, so a reload or "back" does not ask again.
+          const next = new URLSearchParams(searchParams);
+          next.delete('apply');
+          setSearchParams(next, { replace: true });
+        }}
       />
 
       {/* The ad is gone from the portal. Said once here rather than only implied by a menu entry

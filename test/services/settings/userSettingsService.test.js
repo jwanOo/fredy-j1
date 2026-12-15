@@ -95,6 +95,75 @@ describe('the profiles', () => {
   });
 });
 
+describe('the applicant profiles', () => {
+  const J1 = { firstName: 'J' };
+  const RAKAN = { firstName: 'Rakan' };
+
+  it('stores named profiles with the active one', async () => {
+    const saved = await service.updateUserSettings(ALICE, {
+      applicantProfiles: { 'J-1': J1, Rakan: RAKAN },
+      activeProfile: 'Rakan',
+    });
+    expect(saved.ok).toBe(true);
+    expect(stored().applicant_profiles).toEqual({ 'J-1': J1, Rakan: RAKAN });
+    expect(stored().active_profile).toBe('Rakan');
+  });
+
+  it('refuses an active profile that is not one of the profiles', async () => {
+    settingsStorage.upsertSettings({ applicant_profiles: { 'J-1': J1 }, active_profile: 'J-1' }, 'alice');
+    expect(await service.updateUserSettings(ALICE, { activeProfile: 'Ahmad' })).toMatchObject({ ok: false });
+    expect(stored().active_profile).toBe('J-1');
+  });
+
+  it('refuses deleting the active profile without switching to another one', async () => {
+    settingsStorage.upsertSettings(
+      { applicant_profiles: { 'J-1': J1, Rakan: RAKAN }, active_profile: 'Rakan' },
+      'alice',
+    );
+    expect(await service.updateUserSettings(ALICE, { applicantProfiles: { 'J-1': J1 } })).toMatchObject({ ok: false });
+    expect(stored().applicant_profiles).toEqual({ 'J-1': J1, Rakan: RAKAN });
+  });
+
+  it('allows deleting the active profile together with switching', async () => {
+    settingsStorage.upsertSettings(
+      { applicant_profiles: { 'J-1': J1, Rakan: RAKAN }, active_profile: 'Rakan' },
+      'alice',
+    );
+    const saved = await service.updateUserSettings(ALICE, { applicantProfiles: { 'J-1': J1 }, activeProfile: 'J-1' });
+    expect(saved.ok).toBe(true);
+    expect(stored().active_profile).toBe('J-1');
+  });
+
+  it('allows clearing the active profile', async () => {
+    settingsStorage.upsertSettings({ applicant_profiles: { 'J-1': J1 }, active_profile: 'J-1' }, 'alice');
+    expect((await service.updateUserSettings(ALICE, { activeProfile: null })).ok).toBe(true);
+  });
+});
+
+describe('automatic applications', () => {
+  it('stores the switch with its daily limit', async () => {
+    const saved = await service.updateUserSettings(ALICE, { autoApply: { enabled: true, dailyLimit: 5 } });
+    expect(saved.ok).toBe(true);
+    expect(stored().auto_apply).toEqual({ enabled: true, dailyLimit: 5 });
+  });
+
+  it('fills in the default limit', async () => {
+    await service.updateUserSettings(ALICE, { autoApply: { enabled: true } });
+    expect(stored().auto_apply).toEqual({ enabled: true, dailyLimit: 10 });
+  });
+
+  it('refuses a limit out of range and a non-boolean switch', async () => {
+    expect(await service.updateUserSettings(ALICE, { autoApply: { enabled: true, dailyLimit: 0 } })).toMatchObject({
+      ok: false,
+    });
+    expect(await service.updateUserSettings(ALICE, { autoApply: { enabled: true, dailyLimit: 51 } })).toMatchObject({
+      ok: false,
+    });
+    expect(await service.updateUserSettings(ALICE, { autoApply: { enabled: 'yes' } })).toMatchObject({ ok: false });
+    expect(stored().auto_apply).toBeUndefined();
+  });
+});
+
 describe('all or nothing', () => {
   it('stores none of a patch when one key is refused', async () => {
     const saved = await service.updateUserSettings(ALICE, { language: 'de', theme: 'pink' });

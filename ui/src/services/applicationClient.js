@@ -61,3 +61,14 @@ export async function previewApplicationTemplate({ template, language, dealType 
   const response = await xhrPost('/api/user/settings/application-preview', { template, language, dealType });
   return response.json;
 }
+
+/**
+ * One-tap apply: send or prepare an application for a listing.
+ *
+ * @param {string} listingId
+ * @returns {Promise<{ok: boolean, status?: string, prefillUrl?: string, error?: string}>}
+ */
+export async function applyToListing(listingId) {
+  const response = await xhrPost(`/api/listings/${encodeURIComponent(listingId)}/apply`, {});
+  return response.json;
+}
