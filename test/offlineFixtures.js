@@ -235,6 +235,9 @@ const FETCHED_PAGE_HOSTS = [
   'tecnorete.it',
   // Answered by its fixture module through readFixture, like the extractor-read providers.
   'kamernet.nl',
+  // Server-rendered Berlin landlords: the search path reads the list fixture, any other path the detail one.
+  'www.livinginberlin.de',
+  'www.adler-group.com',
 ];
 
 /** The app's api, on any of its three national hosts. `<cc>` follows the version in every path. */
@@ -267,6 +270,7 @@ export function buildFetchMock() {
   let bieniciPlaces = null;
   let bieniciList = null;
   let bieniciDetail = null;
+  let stadtUndLandList = null;
 
   return async (url, init) => {
     const urlStr = String(url);
@@ -511,6 +515,23 @@ export function buildFetchMock() {
     // not recorded: offline mode hands out one of its own.
     if (urlStr.includes('deutsche-wohnen.com/api/real-estate/search-token')) {
       return { ok: true, status: 200, json: () => Promise.resolve({ token: 'offline', ttl: 900 }) };
+    }
+
+    // STADT UND LAND's search api takes the offset in a JSON body and answers ten flats a page,
+    // so the recording is sliced the same way for the provider's walk to end.
+    if (urlStr.includes('cloudfront.net/sul-main/immoSearch')) {
+      if (!stadtUndLandList) {
+        const raw = await tryReadFile(path.join(FIXTURES_DIR, 'stadtUndLand_list.json'));
+        stadtUndLandList = raw ? JSON.parse(raw) : { data: [], count: 0 };
+      }
+      let offset = 0;
+      try {
+        offset = Number(JSON.parse(String(init?.body ?? '{}')).offset) || 0;
+      } catch {
+        offset = 0;
+      }
+      const page = { data: stadtUndLandList.data.slice(offset, offset + 10), count: stadtUndLandList.count };
+      return { ok: true, status: 200, json: () => Promise.resolve(page) };
     }
 
     if (urlStr.includes('deutsche-wohnen.com/api/deuwo-real-estate/list')) {

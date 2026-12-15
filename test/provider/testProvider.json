@@ -53,6 +53,14 @@
     "url": "https://inberlinwohnen.de/wohnungsfinder/",
     "enabled": true
   },
+  "livingInBerlin": {
+    "url": "https://www.livinginberlin.de/angebote/mieten",
+    "enabled": true
+  },
+  "adler": {
+    "url": "https://www.adler-group.com/suche/wohnung",
+    "enabled": true
+  },
   "kleinanzeigen": {
     "url": "https://www.kleinanzeigen.de/s-immobilien/duesseldorf/anzeige:angebote/wohnung/k0c195l2068r5",
     "enabled": true
@@ -150,6 +158,10 @@
   },
   "kamernet": {
     "url": "https://kamernet.nl/huren/huurwoningen-amsterdam",
+    "enabled": true
+  },
+  "stadtUndLand": {
+    "url": "https://www.stadtundland.de/wohnungssuche",
     "enabled": true
   }
 }

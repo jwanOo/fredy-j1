@@ -1,0 +1,277 @@
+{
+  "data": [
+    {
+      "headline": "Geräumige 2-Zimmer-Wohnung mit separater Wohnküche",
+      "address": {
+        "postal_code": "12487",
+        "city": "Berlin",
+        "street": "Vereinsstr.",
+        "house_number": "12A",
+        "precinct": "Johannisthal Nord"
+      },
+      "details": {
+        "immoNumber": "1001/5156/00090",
+        "immoType": "wohnung",
+        "immoSubType": "ETAGE",
+        "livingSpace": "72.68",
+        "rooms": "2.00",
+        "wheelchairFriendly": false,
+        "seniorsFriendly": false,
+        "barrierFree": true
+      },
+      "costs": {
+        "coldRent": "1.216,66",
+        "warmRent": "1.499,66",
+        "additionalCosts": "171",
+        "heatingCosts": "112",
+        "totalRent": "1.499,66",
+        "deposit": "3.649,98",
+        "discount": "0.00"
+      },
+      "image": {
+        "filename": "wohnungshelden/stadt_und_land_b6b07051-735b-45d9-b4f6-940891ae8a4f.jpg",
+        "alt": "",
+        "format": "image/jpeg"
+      }
+    },
+    {
+      "headline": "Suhler Straße 42, 1.G RE",
+      "address": {
+        "postal_code": "12629",
+        "city": "Berlin",
+        "street": "Suhler Straße",
+        "house_number": "42",
+        "precinct": "Kienberg-Viertel"
+      },
+      "details": {
+        "immoNumber": "1050/8119/00207",
+        "immoType": "wohnung",
+        "immoSubType": "ETAGE",
+        "livingSpace": "56.29",
+        "rooms": "3.00",
+        "wheelchairFriendly": false,
+        "seniorsFriendly": false,
+        "barrierFree": false
+      },
+      "costs": {
+        "coldRent": "413,17",
+        "warmRent": "607,17",
+        "additionalCosts": "111",
+        "heatingCosts": "83",
+        "totalRent": "607,17",
+        "deposit": "1.239,51",
+        "discount": "0.00"
+      },
+      "image": {
+        "filename": "wohnungshelden/stadt_und_land_aa4364fe-3186-4936-af4d-a8e9df8b4f88.png",
+        "alt": "",
+        "format": "image/jpeg"
+      }
+    },
+    {
+      "headline": "Seniorenwohnung mit Duschbad und schickem Einbauschrank im Flur!",
+      "address": {
+        "postal_code": "12627",
+        "city": "Berlin",
+        "street": "Jenaer Straße",
+        "house_number": "54",
+        "precinct": "Schleipfuhl"
+      },
+      "details": {
+        "immoNumber": "1050/8129/00035",
+        "immoType": "wohnung",
+        "immoSubType": "ETAGE",
+        "livingSpace": "36.37",
+        "rooms": "1.00",
+        "wheelchairFriendly": false,
+        "seniorsFriendly": true,
+        "barrierFree": false
+      },
+      "costs": {
+        "coldRent": "340,79",
+        "warmRent": "467,79",
+        "additionalCosts": "79",
+        "heatingCosts": "48",
+        "totalRent": "467,79",
+        "deposit": "1.022,37",
+        "discount": "0.00"
+      },
+      "image": {
+        "filename": "wohnungshelden/stadt_und_land_0d0b6c2e-1a11-4c55-9a51-31f1b0a0c001.jpg",
+        "alt": "",
+        "format": "image/jpeg"
+      }
+    },
+    {
+      "headline": "Schönefelder Chaussee 249, 2. OG rechts - schöne 3-Zimmer-Wohnung mit Duschbad - WBS erforderlich",
+      "address": {
+        "postal_code": "12524",
+        "city": "Berlin",
+        "street": "Schönefelder Chaussee",
+        "house_number": "249",
+        "precinct": "Kosmosviertel"
+      },
+      "details": {
+        "immoNumber": "1050/5230/00371",
+        "immoType": "wohnung",
+        "immoSubType": "ETAGE",
+        "livingSpace": "66.69",
+        "rooms": "3.00",
+        "wheelchairFriendly": false,
+        "seniorsFriendly": false,
+        "barrierFree": false
+      },
+      "costs": {
+        "coldRent": "415,48",
+        "warmRent": "686,48",
+        "additionalCosts": "150",
+        "heatingCosts": "121",
+        "totalRent": "686,48",
+        "deposit": "1.246,44",
+        "discount": "0.00"
+      },
+      "image": {
+        "filename": "wohnungshelden/stadt_und_land_0add943d-5e2c-4f5c-8a43-1d4f8c0a0002.jpg",
+        "alt": "",
+        "format": "image/jpeg"
+      }
+    },
+    {
+      "headline": "4-Zimmer-Wohnung mit Gäste-WC und Abstellraum",
+      "address": {
+        "postal_code": "12489",
+        "city": "Berlin",
+        "street": "Katharina-Boll-Dornberger-Str.",
+        "house_number": "15A",
+        "precinct": "Adlershof Ost"
+      },
+      "details": {
+        "immoNumber": "1001/5112/00042",
+        "immoType": "wohnung",
+        "immoSubType": "ETAGE",
+        "livingSpace": "77.34",
+        "rooms": "4.00",
+        "wheelchairFriendly": false,
+        "seniorsFriendly": false,
+        "barrierFree": true
+      },
+      "costs": {
+        "coldRent": "1.237,44",
+        "warmRent": "1.496,44",
+        "additionalCosts": "177",
+        "heatingCosts": "82",
+        "totalRent": "1.496,44",
+        "deposit": "3.712,32",
+        "discount": "0.00"
+      },
+      "image": {
+        "filename": "wohnungshelden/stadt_und_land_3c1d2f4e-7b6a-4f1d-9e2c-1d4f8c0a0003.jpg",
+        "alt": "",
+        "format": "image/jpeg"
+      }
+    },
+    {
+      "headline": "Kienbergstr. 21, 5.OG Nr. 12",
+      "address": {
+        "postal_code": "12685",
+        "city": "Berlin",
+        "street": "Kienbergstr.",
+        "house_number": "21",
+        "precinct": "An den Gärten der Welt"
+      },
+      "details": {
+        "immoNumber": "1050/5177/00070",
+        "immoType": "wohnung",
+        "immoSubType": "ETAGE",
+        "livingSpace": "54.72",
+        "rooms": "2.00",
+        "wheelchairFriendly": false,
+        "seniorsFriendly": false,
+        "barrierFree": false
+      },
+      "costs": {
+        "coldRent": "766,08",
+        "warmRent": "940,08",
+        "additionalCosts": "117",
+        "heatingCosts": "57",
+        "totalRent": "940,08",
+        "deposit": "2.298,24",
+        "discount": "0.00"
+      },
+      "image": {
+        "filename": "wohnungshelden/stadt_und_land_4e2a3b5c-8d7e-4a2b-b1c3-1d4f8c0a0004.jpg",
+        "alt": "",
+        "format": "image/jpeg"
+      }
+    },
+    {
+      "headline": "Moderne 2-Zimmer-Wohnung mit Duschbad gesucht?",
+      "address": {
+        "postal_code": "12627",
+        "city": "Berlin",
+        "street": "Tangermünder Str.",
+        "house_number": "2 E",
+        "precinct": "Am Beerenpfuhl"
+      },
+      "details": {
+        "immoNumber": "1050/8955/00051",
+        "immoType": "wohnung",
+        "immoSubType": "ETAGE",
+        "livingSpace": "57.13",
+        "rooms": "2.00",
+        "wheelchairFriendly": false,
+        "seniorsFriendly": false,
+        "barrierFree": false
+      },
+      "costs": {
+        "coldRent": "799,82",
+        "warmRent": "972,82",
+        "additionalCosts": "111",
+        "heatingCosts": "62",
+        "totalRent": "972,82",
+        "deposit": "2.399,46",
+        "discount": "0.00"
+      },
+      "image": {
+        "filename": "wohnungshelden/stadt_und_land_5f3b4c6d-9e8f-4b3c-a2d4-1d4f8c0a0005.jpg",
+        "alt": "",
+        "format": "image/jpeg"
+      }
+    },
+    {
+      "headline": "Nur Tausch: 3-Zimmer-Wohnung gegen 2 Zimmer",
+      "address": {
+        "postal_code": "12627",
+        "city": "Berlin",
+        "street": "Tangermünder Str.",
+        "house_number": "4",
+        "precinct": "Am Beerenpfuhl"
+      },
+      "details": {
+        "immoNumber": "1050/8955/00099",
+        "immoType": "wohnung",
+        "immoSubType": "ETAGE",
+        "livingSpace": "64.10",
+        "rooms": "3.00",
+        "wheelchairFriendly": false,
+        "seniorsFriendly": false,
+        "barrierFree": false
+      },
+      "costs": {
+        "coldRent": "700,00",
+        "warmRent": "880,00",
+        "additionalCosts": "110",
+        "heatingCosts": "70",
+        "totalRent": "880,00",
+        "deposit": "2.100,00",
+        "discount": "0.00"
+      },
+      "image": {
+        "filename": "wohnungshelden/stadt_und_land_6a4c5d7e-0f9a-4c4d-b3e5-1d4f8c0a0006.jpg",
+        "alt": "",
+        "format": "image/jpeg"
+      }
+    }
+  ],
+  "count": 8
+}

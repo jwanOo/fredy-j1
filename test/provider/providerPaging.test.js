@@ -19,9 +19,21 @@ import { providerConfig } from '../utils.js';
 /**
  * The providers whose result is whole after one call, so the page count does not apply to them.
  * tecnocasa and tecnorete, deutscheWohnen and inberlinwohnen cannot sort by date and walk every
- * page themselves; betterhomes and zvgPortal answer the whole search in one response.
+ * page themselves; betterhomes and zvgPortal answer the whole search in one response, and so do
+ * the Berlin landlords adler and livingInBerlin, whose single page carries every offer, and
+ * stadtUndLand, which walks its api to the end itself.
  */
-const WHOLE_RESULT = ['betterhomes', 'deutscheWohnen', 'inberlinwohnen', 'tecnocasa', 'tecnorete', 'zvgPortal'];
+const WHOLE_RESULT = [
+  'adler',
+  'betterhomes',
+  'deutscheWohnen',
+  'inberlinwohnen',
+  'livingInBerlin',
+  'stadtUndLand',
+  'tecnocasa',
+  'tecnorete',
+  'zvgPortal',
+];
 
 /**
  * One search per provider and what its second and third page are, with a page number already in

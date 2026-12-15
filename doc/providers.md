@@ -7,19 +7,20 @@ platform into Fredy.
 > Always make sure the search results are sorted by **date**, so Fredy picks up the newest listings
 > first.
 
-## The 37 built-in providers
+## The 40 built-in providers
 
 **🇩🇪 Germany**
 
-|                 |                     |                        |
-| --------------- | ------------------- | ---------------------- |
-| 1a Immobilien   | Immo Südwest Presse | Neubau Kompass         |
-| Deutsche Wohnen | Immobilien.de       | OhneMakler             |
-| Engel & Völkers | Immoscout           | Regionalimmobilien24   |
-| IMAXX           | Immowelt            | Schwarzes Brett Bremen |
-| InBerlinWohnen  | Kleinanzeigen       | Sparkasse Immobilien   |
-| KENSINGTON      | Wg gesucht          | ZVG-Portal             |
-| McMakler        |                     |                        |
+|                     |                  |                        |
+| ------------------- | ---------------- | ---------------------- |
+| 1a Immobilien       | Immowelt         | Regionalimmobilien24   |
+| Adler Group         | InBerlinWohnen   | Schwarzes Brett Bremen |
+| Deutsche Wohnen     | KENSINGTON       | Sparkasse Immobilien   |
+| Engel & Völkers     | Kleinanzeigen    | STADT UND LAND         |
+| IMAXX               | Living in Berlin | Wg gesucht             |
+| Immo Südwest Presse | McMakler         | ZVG-Portal             |
+| Immobilien.de       | Neubau Kompass   |                        |
+| Immoscout           | OhneMakler       |                        |
 
 **🇩🇪 Germany · 🇦🇹 Austria · 🇨🇭 Switzerland** · BETTERHOMES
 **🇦🇹 Austria** · willhaben · Immoscout Österreich
@@ -130,6 +131,36 @@ The price is the court's Verkehrswert (appraised value), not an asking price; a 
 while it has not set one, which Fredy leaves empty. The portal's own detail page only answers a request that comes from the portal
 itself, so the link of a listing opens the search page (find the auction by its Aktenzeichen, which is in the description) and Fredy
 reads the detail page for the court's description, the living area and the place of the auction.
+
+## Living in Berlin, Adler Group & STADT UND LAND
+
+Two Berlin landlords that publish their rentals on their own sites, often before (or instead of)
+the big portals. Both pages are plain HTML with every offer on one page, so they need no browser,
+read no further pages and cannot be sorted by date; paste the URL as it is:
+
+```
+https://www.livinginberlin.de/angebote/mieten
+https://www.adler-group.com/suche/wohnung
+```
+
+- **Living in Berlin** mixes flats with offices, shops, halls and parking spaces; Fredy drops those
+  by their headline. The overview only shows the Kaltmiete, so enable provider details to get the
+  Gesamtmiete as the price, plus the street, floor and move-in date. Offers outside Berlin
+  (Oranienburg, Zossen, ...) come through as well; use the job's area filter to keep Berlin only.
+- **Adler Group** shows the Warmmiete on every card. Provider details add the full headline (the
+  card cuts it short), the Kaltmiete, the deposit, the floor and the move-in date.
+- **STADT UND LAND**, a municipal housing company, answers its search page from a JSON api, ten
+  flats per request; Fredy reads all of them, with the Gesamtmiete as the price and the Kaltmiete,
+  deposit and Wohngebiet in the description. The api ignores the search page's filters, so paste
+  `https://www.stadtundland.de/wohnungssuche` and set price, rooms and size in the job instead.
+
+## Swap apartments are always filtered out
+
+Swap apartments (Tauschwohnungen: "Wohnungstausch", "nur im Tausch", "Tausch gegen ...", English
+"flat swap") are not for rent, so every job drops them, on every provider, whatever its blacklist
+says. The check reads the headline and the description, again after provider details have loaded
+the full text, and Kleinanzeigen's `Tauschangebot: Nur Tausch`. `Kein Tausch` and words such as
+"ausgetauscht" never trigger it. The phrases live in `lib/utils/swapListing.js`.
 
 ## KENSINGTON
 

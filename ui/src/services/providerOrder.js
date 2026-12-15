@@ -57,6 +57,9 @@ export const PROVIDER_SIZE_ORDER = [
   'imaxx',
   'regionalimmobilien24',
   'inberlinwohnen',
+  'livingInBerlin',
+  'adler',
+  'stadtUndLand',
   'schwarzesbrett',
   'zvgPortal',
   // Austria

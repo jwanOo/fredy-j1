@@ -178,6 +178,7 @@ const RECORDED_SEARCHES = [
  * with a filter set - and came back unchanged, which is what `null` here records.
  */
 const NO_RANGE_IN_URL = [
+  ['adler', 'https://www.adler-group.com/suche/wohnung'],
   [
     'einsAImmobilien',
     'https://www.1a-immobilienmarkt.de/suchen/duesseldorf/wohnung-kaufen.html?search=yes&data_hash=63e29698adbf93dc7dac3c1204b86e03&sort_type=newest',
@@ -187,6 +188,8 @@ const NO_RANGE_IN_URL = [
     'https://www.imaxx.de/immobilien/?post_type=immomakler_object&radius=1&vermarktungsart%5B0%5D=kauf&typ%5B0%5D=wohnung',
   ],
   ['inberlinwohnen', 'https://inberlinwohnen.de/wohnungsfinder/'],
+  ['livingInBerlin', 'https://www.livinginberlin.de/angebote/mieten'],
+  ['stadtUndLand', 'https://www.stadtundland.de/wohnungssuche'],
   // Kamernet does carry a rent ceiling in the URL, but as a bracket code (`maxRent=5` is "up to
   // €500"), not as an amount, so it is deliberately not read.
   ['kamernet', 'https://kamernet.nl/huren/huurwoningen-amsterdam?maxRent=5'],
