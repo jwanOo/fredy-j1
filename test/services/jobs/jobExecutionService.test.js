@@ -58,6 +58,7 @@ describe('services/jobs/jobExecutionService', () => {
     vi.doMock(puppeteerPath, () => ({
       launchBrowser: async (...args) => {
         calls.launchBrowser.push(args);
+        if (state.launchError) throw state.launchError;
         return state.browser;
       },
       closeBrowser: async (browser) => {
@@ -66,11 +67,17 @@ describe('services/jobs/jobExecutionService', () => {
     }));
     vi.doMock(pipelinePath, () => ({
       default: class {
-        constructor(config, job, providerId, similarityCache, browser) {
-          calls.pipeline.push({ config, job, providerId, similarityCache, browser });
+        constructor(config, job, providerId, similarityCache, browser, options) {
+          calls.pipeline.push({ config, job, providerId, similarityCache, browser, options });
+          this.runReport = { rawCount: state.rawCounts?.[providerId] ?? 5, newCount: 0, error: null };
+          this._providerId = providerId;
         }
 
-        async execute() {}
+        async execute() {
+          calls.executed.push(this._providerId);
+          if (state.delays?.[this._providerId]) await new Promise((r) => setTimeout(r, state.delays[this._providerId]));
+          calls.finished.push(this._providerId);
+        }
       },
     }));
     vi.doMock(root + '/lib/services/demo/demoService.js', () => ({
@@ -88,6 +95,10 @@ describe('services/jobs/jobExecutionService', () => {
       },
       markFinished: (id) => calls.markFinished.push(id),
     }));
+    // j1 fork: every provider run is reported to provider health; recorded here instead of stored.
+    vi.doMock(root + '/lib/services/jobs/providerHealthService.js', () => ({
+      trackProviderRun: async (run) => calls.health.push(run),
+    }));
 
     const mod = await import(svcPath);
     mod.initJobExecutionService({ providers: state.providers, intervalMs: 0 });
@@ -104,6 +115,9 @@ describe('services/jobs/jobExecutionService', () => {
       launchBrowser: [],
       closeBrowser: [],
       pipeline: [],
+      health: [],
+      executed: [],
+      finished: [],
     };
     state = {
       jobsById: {},
@@ -280,6 +294,98 @@ describe('services/jobs/jobExecutionService', () => {
         { proxyUrl: 'http://proxy.example:8080', browserCdpUrl: 'http://browser.example:9222' },
       ],
     ]);
+  });
+
+  describe('j1 fork: parallel browser-free providers, health and catch-up', () => {
+    const apiProvider = (id) => ({
+      metaInformation: { id, name: id.toUpperCase() },
+      createConfig: vi.fn(() => ({ url: `https://${id}.example/`, getListings: vi.fn(), needsBrowser: false })),
+    });
+    const browserProvider = (id) => ({
+      metaInformation: { id, name: id.toUpperCase() },
+      createConfig: vi.fn(() => ({ url: `https://${id}.example/`, getListings: vi.fn() })),
+    });
+    const runJob = async (job, settings) => {
+      state.jobsById[job.id] = job;
+      await initService(settings);
+      bus.emit('jobs:runOne', { jobId: job.id });
+      await vi.waitFor(() => expect(calls.markFinished).toEqual([job.id]));
+    };
+
+    it('runs browser-free providers at the same time, before the browser ones', async () => {
+      state.providers = [browserProvider('slowpage'), apiProvider('a'), apiProvider('b'), apiProvider('c')];
+      state.delays = { a: 30, b: 30, c: 30 };
+      await runJob({
+        id: 'j1',
+        enabled: true,
+        userId: 'u1',
+        provider: state.providers.map(({ metaInformation }) => ({ id: metaInformation.id })),
+      });
+
+      // All three API providers started before the first of them finished: they ran in parallel.
+      expect(calls.executed.slice(0, 3).sort()).toEqual(['a', 'b', 'c']);
+      expect(calls.finished.indexOf('a')).toBeGreaterThanOrEqual(0);
+      expect(calls.executed.indexOf('slowpage')).toBe(3);
+      expect(calls.executed.indexOf('slowpage')).toBeGreaterThan(calls.finished.indexOf('a'));
+    });
+
+    it('never runs more than PARALLEL_BROWSER_FREE_PROVIDERS at once', async () => {
+      state.providers = ['a', 'b', 'c', 'd', 'e'].map(apiProvider);
+      state.delays = { a: 30, b: 30, c: 30, d: 30, e: 30 };
+      await runJob({
+        id: 'j1',
+        enabled: true,
+        userId: 'u1',
+        provider: state.providers.map((p) => ({ id: p.metaInformation.id })),
+      });
+      // The fourth only starts once one of the first three is done.
+      expect(calls.executed.indexOf('d')).toBeGreaterThanOrEqual(3);
+      expect(calls.finished.length).toBe(5);
+    });
+
+    it('reports every provider run to provider health with its raw count', async () => {
+      state.providers = [apiProvider('a'), browserProvider('b')];
+      state.rawCounts = { a: 0, b: 12 };
+      await runJob({ id: 'j1', enabled: true, userId: 'u1', provider: [{ id: 'a' }, { id: 'b' }] });
+
+      const byProvider = Object.fromEntries(calls.health.map((run) => [run.providerId, run]));
+      expect(byProvider.a).toMatchObject({ jobId: 'j1', providerName: 'A', rawCount: 0, error: null });
+      expect(byProvider.b).toMatchObject({ jobId: 'j1', providerName: 'B', rawCount: 12 });
+      expect(byProvider.b.durationMs).toBeGreaterThanOrEqual(0);
+    });
+
+    it('reports a browser that will not start as a failed run of that provider', async () => {
+      state.providers = [browserProvider('b')];
+      state.launchError = new Error('Chromium would not start');
+      await runJob({ id: 'j1', enabled: true, userId: 'u1', provider: [{ id: 'b' }] });
+
+      expect(calls.pipeline).toEqual([]);
+      expect(calls.health).toEqual([
+        expect.objectContaining({ providerId: 'b', rawCount: 0, error: 'Chromium would not start' }),
+      ]);
+    });
+
+    it('reads two pages to catch up after a long gap, one page otherwise', async () => {
+      state.providers = [apiProvider('a')];
+      const longAgo = Date.now() - 4 * 15 * 60_000;
+      await runJob(
+        { id: 'j1', enabled: true, userId: 'u1', provider: [{ id: 'a' }], lastRunAt: longAgo },
+        {
+          demoMode: false,
+          interval: 15,
+        },
+      );
+      expect(calls.pipeline[0].options).toEqual({ catchUpPages: 2 });
+    });
+
+    it('does not catch up after a normal interval', async () => {
+      state.providers = [apiProvider('a')];
+      await runJob(
+        { id: 'j1', enabled: true, userId: 'u1', provider: [{ id: 'a' }], lastRunAt: Date.now() - 15 * 60_000 },
+        { demoMode: false, interval: 15 },
+      );
+      expect(calls.pipeline[0].options).toEqual({ catchUpPages: 1 });
+    });
   });
 
   describe('onboarding tour', () => {

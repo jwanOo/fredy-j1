@@ -87,6 +87,10 @@ export default function Dashboard() {
   // Provider ids as the listings and jobs store them, mapped to the names the portals go by.
   const providerNames = React.useMemo(() => providerNameMap(providers), [providers]);
 
+  // Portals that failed or answered with nothing for several runs in a row (j1 fork). Said here,
+  // next to the job warnings, because a blocked source otherwise reads as a quiet day.
+  const brokenProviders = (dashboard?.providerHealth ?? []).filter((row) => row.broken);
+
   const runNow = async () => {
     setSearching(true);
     try {
@@ -204,8 +208,23 @@ export default function Dashboard() {
 
       {/* Only when there is something to say. A permanent notice reading "all good" is one people
           stop looking at, which defeats the point of having one. */}
-      {attention.length > 0 && (
+      {(attention.length > 0 || brokenProviders.length > 0) && (
         <div className="dashboard__attention" role="status" aria-label={t('dashboard.sectionAttention')}>
+          {brokenProviders.map((row) => (
+            <div key={`${row.jobId}-${row.providerId}`} className="dashboard__attentionItem">
+              <IconWarning className="dashboard__attentionIcon" />
+              <span className="dashboard__attentionText">
+                {t(row.error ? 'dashboard.attention.providerFailing' : 'dashboard.attention.providerEmpty', {
+                  name: providerNames[row.providerId] ?? row.providerId,
+                  count: String(row.consecutiveEmpty),
+                })}
+                {row.error ? <span className="dashboard__attentionDetail"> {row.error}</span> : null}
+              </span>
+              <Button size="small" onClick={() => navigate(`/jobs/edit/${row.jobId}`)}>
+                {t('dashboard.attentionFix')}
+              </Button>
+            </div>
+          ))}
           {attention.map((entry) => (
             <div key={entry.id} className="dashboard__attentionItem">
               <IconWarning className="dashboard__attentionIcon" />

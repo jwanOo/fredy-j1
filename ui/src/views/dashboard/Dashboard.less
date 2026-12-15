@@ -90,6 +90,13 @@
     color: @color-text;
   }
 
+  // The portal's own error, when there is one: useful to whoever debugs it, quieter than the sentence.
+  &__attentionDetail {
+    color: @color-muted;
+    font-size: @text-sm;
+    overflow-wrap: anywhere;
+  }
+
   &__attentionMore {
     padding-left: @space-8;
     font-size: @text-sm;
