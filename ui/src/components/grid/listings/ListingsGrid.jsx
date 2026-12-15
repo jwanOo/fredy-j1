@@ -63,6 +63,7 @@ const ListingsGrid = ({
   onWatch,
   onNavigate,
   onDelete,
+  onSoftDelete,
   onRestore,
   onReactivate,
   isHiddenView = false,
@@ -79,6 +80,8 @@ const ListingsGrid = ({
       {listings.map((item) => {
         const listedAt = item.published_at ?? item.created_at;
         const where = whereLine(item, locale, t);
+        const itemStatus = item.status?.status ?? null;
+        const isViewed = itemStatus != null && itemStatus !== 'rejected';
         return (
           // No role and no tabIndex. The card carried role="button" while containing seven
           // interactive children, which ARIA forbids and which a screen reader announces as a button
@@ -87,7 +90,7 @@ const ListingsGrid = ({
           // link's alone: letting it reach the card as well navigated twice.
           <div
             key={item.id}
-            className={`listingsGrid__card${item.is_active ? '' : ' listingsGrid__card--inactive'}`}
+            className={`listingsGrid__card${item.is_active ? '' : ' listingsGrid__card--inactive'}${isViewed ? ' listingsGrid__card--viewed' : ''}`}
             onClick={(event) => {
               if (event.target.closest('a') == null) onNavigate(item.id);
             }}
@@ -180,6 +183,7 @@ const ListingsGrid = ({
                 onReactivate={onReactivate}
                 onRestore={onRestore}
                 onDelete={onDelete}
+                onSoftDelete={onSoftDelete}
               />
             </div>
           </div>

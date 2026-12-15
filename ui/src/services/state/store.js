@@ -528,6 +528,18 @@ export const useFredyState = create(
               console.error('Error while trying to get resource for api/listings/map. Error:', Exception);
             }
           },
+          setCurrentListingStatus(status) {
+            set((state) => {
+              const cur = state.listingsData.currentListing;
+              if (!cur) return state;
+              return {
+                listingsData: {
+                  ...state.listingsData,
+                  currentListing: { ...cur, status: status ? { status, setAt: new Date().toISOString() } : null },
+                },
+              };
+            });
+          },
           async setListingStatus(listingId, status) {
             try {
               await xhrPost(`/api/listings/${listingId}/status`, { status });
@@ -933,6 +945,59 @@ export const useFredyState = create(
               }));
             } catch (Exception) {
               console.error('Error while trying to update the application templates. Error:', Exception);
+              throw Exception;
+            }
+          },
+
+          async setApplicantProfiles(applicantProfiles, activeProfile) {
+            try {
+              await xhrPost('/api/user/settings/applicant-profiles', {
+                applicant_profiles: applicantProfiles,
+                active_profile: activeProfile,
+              });
+              set((state) => ({
+                userSettings: {
+                  ...state.userSettings,
+                  settings: {
+                    ...state.userSettings.settings,
+                    applicant_profiles: applicantProfiles,
+                    active_profile: activeProfile,
+                  },
+                },
+              }));
+            } catch (Exception) {
+              console.error('Error while trying to update applicant profiles. Error:', Exception);
+              throw Exception;
+            }
+          },
+
+          async setAutoApply(autoApply) {
+            try {
+              const response = await xhrPost('/api/user/settings/auto-apply', { auto_apply: autoApply });
+              const stored = response?.json?.auto_apply ?? autoApply;
+              set((state) => ({
+                userSettings: {
+                  ...state.userSettings,
+                  settings: { ...state.userSettings.settings, auto_apply: stored },
+                },
+              }));
+            } catch (Exception) {
+              console.error('Error while trying to update automatic applications. Error:', Exception);
+              throw Exception;
+            }
+          },
+
+          async setActiveProfile(activeProfile) {
+            try {
+              await xhrPost('/api/user/settings/active-profile', { active_profile: activeProfile });
+              set((state) => ({
+                userSettings: {
+                  ...state.userSettings,
+                  settings: { ...state.userSettings.settings, active_profile: activeProfile },
+                },
+              }));
+            } catch (Exception) {
+              console.error('Error while trying to update active profile. Error:', Exception);
               throw Exception;
             }
           },

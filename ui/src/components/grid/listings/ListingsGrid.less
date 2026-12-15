@@ -54,6 +54,15 @@
     opacity: 0.5;
   }
 
+  // A soft green wash over the whole card, not just the status pill, so a viewed listing is told
+  // apart from the rest of the page at a glance rather than only on close reading of its footer.
+  &--viewed {
+    background: rgb(@color-success-rgb / 6%);
+    border-radius: @radius-card;
+    outline: 1px solid rgb(@color-success-rgb / 20%);
+    padding: @space-2;
+  }
+
   &--inactive &__amount,
   &--inactive &__title {
     color: @color-muted;

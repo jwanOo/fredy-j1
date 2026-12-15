@@ -36,7 +36,8 @@ import './ListingActions.less';
  * @param {(listing: Object) => void} [props.onApplication]
  * @param {(id: string) => void} [props.onReactivate]
  * @param {(id: string) => void} [props.onRestore]
- * @param {(id: string) => void} props.onDelete
+ * @param {(id: string) => void} props.onDelete Opens the delete dialog (choice of soft or hard).
+ * @param {(id: string) => void} [props.onSoftDelete] Hides the listing straight away (soft delete).
  * @returns {React.ReactElement}
  */
 export default function ListingActions({
@@ -47,6 +48,7 @@ export default function ListingActions({
   onReactivate,
   onRestore,
   onDelete,
+  onSoftDelete,
 }) {
   const t = useTranslation();
 
@@ -107,6 +109,23 @@ export default function ListingActions({
         label={t('listings.tooltipOriginalListing')}
         className="listingActions__button"
       />
+
+      {/* Soft delete as a direct button, not only in the menu: hiding a listing you are not
+          interested in is the most common action in the overview, and reversible (the hidden view
+          restores it). Hard delete stays in the menu, a step away. Not offered in the hidden view,
+          where the row is already soft-deleted and "undelete" is the action that matters. */}
+      {!isHiddenView && onSoftDelete && (
+        <Tooltip content={t('listings.tooltipHide')}>
+          <button
+            type="button"
+            className="listingActions__button"
+            aria-label={t('listings.tooltipHide')}
+            onClick={() => onSoftDelete(listing.id)}
+          >
+            <IconDelete />
+          </button>
+        </Tooltip>
+      )}
 
       {/* clickToHide, because Semi's Dropdown does not close itself: without it the menu stayed
           open on top of the deletion dialog it had just opened, and the only way out was a click

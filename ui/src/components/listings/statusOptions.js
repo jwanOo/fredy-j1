@@ -13,10 +13,10 @@
  */
 
 /** @type {ListingStatus[]} */
-export const STATUS_VALUES = [null, 'applied', 'rejected', 'accepted'];
+export const STATUS_VALUES = [null, 'viewed', 'applied', 'rejected', 'accepted'];
 
 /**
- * The four options with their labels, in the order both controls show them.
+ * The five options with their labels, in the order both controls show them.
  *
  * Shared because the detail page draws them as a segmented control and the tables draw them as a
  * dropdown, and two copies of the list is how the two end up offering different words for the same
@@ -28,6 +28,7 @@ export const STATUS_VALUES = [null, 'applied', 'rejected', 'accepted'];
 export function statusOptions(t) {
   return [
     { value: null, label: t('listings.status.none') },
+    { value: 'viewed', label: t('listings.status.viewed') },
     { value: 'applied', label: t('listings.status.applied') },
     { value: 'rejected', label: t('listings.status.rejected') },
     { value: 'accepted', label: t('listings.status.accepted') },

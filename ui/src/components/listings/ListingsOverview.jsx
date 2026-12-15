@@ -84,7 +84,7 @@ const LISTINGS_URL_STATE = {
   job: { defaultValue: null, codec: parseString },
   active: { defaultValue: true, codec: parseNullableBoolean },
   provider: { defaultValue: null, codec: parseString },
-  status: { defaultValue: null, codec: parseString },
+  status: { defaultValue: 'not_applied', codec: parseString },
   afford: { defaultValue: null, codec: parseString },
   // Mode and ceiling in one key, as `transit:30`. Two keys would let a bookmarked URL carry half a
   // filter, which the server would then have to guess the other half of.
@@ -276,6 +276,18 @@ const ListingsOverview = ({ onAddListing } = {}) => {
     setDeleteModalVisible(true);
   };
 
+  // The direct "Hide" button on a card/row: always a soft delete, no dialog. Reversible from the
+  // hidden view, so there is nothing to confirm. Hard delete stays behind the menu and its dialog.
+  const handleSoftDelete = async (id) => {
+    try {
+      await xhrDelete('/api/listings/', { ids: [id], hardDelete: false });
+      Toast.success(t('listings.toastDeleted'));
+      loadData();
+    } catch (error) {
+      Toast.error(errorMessage(error, t('listings.toastDeleteError')));
+    }
+  };
+
   const handleRestore = async (id) => {
     try {
       await actions.listingsData.restoreListings([id]);
@@ -300,6 +312,10 @@ const ListingsOverview = ({ onAddListing } = {}) => {
 
   const handleNavigate = (id) => {
     if (isHiddenView) return;
+    const item = listings.find((l) => l.id === id);
+    if (item && !item.status?.status) {
+      actions.listingsData.setListingStatus(id, 'viewed').catch(() => {});
+    }
     navigate(`/listings/listing/${id}`);
   };
 
@@ -583,6 +599,7 @@ const ListingsOverview = ({ onAddListing } = {}) => {
           onWatch={handleWatch}
           onNavigate={handleNavigate}
           onDelete={handleDelete}
+          onSoftDelete={handleSoftDelete}
           onRestore={handleRestore}
           onReactivate={handleReactivate}
           isHiddenView={isHiddenView}
@@ -595,6 +612,7 @@ const ListingsOverview = ({ onAddListing } = {}) => {
           onWatch={handleWatch}
           onNavigate={handleNavigate}
           onDelete={handleDelete}
+          onSoftDelete={handleSoftDelete}
           onRestore={handleRestore}
           onReactivate={handleReactivate}
           isHiddenView={isHiddenView}

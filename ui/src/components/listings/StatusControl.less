@@ -33,6 +33,7 @@
     padding: 0 10px;
   }
 
+  &.status-btn--viewed,
   &.status-btn--applied,
   &.status-btn--rejected,
   &.status-btn--accepted {
@@ -47,10 +48,16 @@
     }
   }
 
+  &.status-btn--viewed {
+    --status-dot: @color-success;
+    border-color: rgb(@color-success-rgb / 40%);
+    background: rgb(@color-success-rgb / 12%);
+  }
+
   &.status-btn--applied {
-    --status-dot: @color-info;
-    border-color: rgb(@color-info-rgb / 40%);
-    background: rgb(@color-info-rgb / 12%);
+    --status-dot: @color-success;
+    border-color: rgb(@color-success-rgb / 40%);
+    background: rgb(@color-success-rgb / 12%);
   }
 
   &.status-btn--rejected {

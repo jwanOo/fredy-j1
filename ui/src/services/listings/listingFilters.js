@@ -43,7 +43,7 @@ export const NEUTRAL = {
   job: null,
   active: null,
   provider: null,
-  status: null,
+  status: 'not_applied',
   afford: null,
   commute: null,
   down: null,
@@ -358,6 +358,7 @@ export function describeActiveFilters(values, { t, jobs = [], providers = [], lo
     place: () => values.place.join(', '),
     status: () =>
       ({
+        viewed: t('listings.filterStatusViewed'),
         applied: t('listings.filterStatusApplied'),
         rejected: t('listings.filterStatusRejected'),
         accepted: t('listings.filterStatusAccepted'),
@@ -432,14 +433,14 @@ export const QUICK_FILTERS = [
     key: 'status',
     labelKey: 'listings.filterStatusApplied',
     isOn: (values) => values.status === 'applied',
-    toggle: (values) => ({ status: values.status === 'applied' ? null : 'applied', page: 1 }),
+    toggle: (values) => ({ status: values.status === 'applied' ? 'not_applied' : 'applied', page: 1 }),
   },
   {
     id: 'noStatus',
     key: 'status',
     labelKey: 'listings.filterStatusNone',
     isOn: (values) => values.status === 'none',
-    toggle: (values) => ({ status: values.status === 'none' ? null : 'none', page: 1 }),
+    toggle: (values) => ({ status: values.status === 'none' ? 'not_applied' : 'none', page: 1 }),
   },
   {
     id: 'inactive',

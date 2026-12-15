@@ -30,6 +30,7 @@ const ListingsTable = ({
   onWatch,
   onNavigate,
   onDelete,
+  onSoftDelete,
   onRestore,
   onReactivate,
   isHiddenView = false,
@@ -57,118 +58,125 @@ const ListingsTable = ({
         </div>
       )}
 
-      {listings.map((item) => (
-        // No role and no tabIndex, same as the card: the row used to be a button containing seven
-        // buttons. The title carries the keyboard and the accessibility tree, and a click on it is
-        // the link's alone, for the reason the card gives.
-        <div
-          key={item.id}
-          className="listingsTable__row"
-          onClick={(event) => {
-            if (event.target.closest('a') == null) onNavigate(item.id);
-          }}
-        >
-          <div className="listingsTable__row__thumb">
-            <ListingPhoto src={listingPictureSrc(item)} className="listingsTable__row__thumbPhoto" />
-          </div>
+      {listings.map((item) => {
+        const itemStatus = item.status?.status ?? null;
+        const isViewed = itemStatus != null && itemStatus !== 'rejected';
+        return (
+          // No role and no tabIndex, same as the card: the row used to be a button containing seven
+          // buttons. The title carries the keyboard and the accessibility tree, and a click on it is
+          // the link's alone, for the reason the card gives.
+          <div
+            key={item.id}
+            className={`listingsTable__row${isViewed ? ' listingsTable__row--viewed' : ''}`}
+            onClick={(event) => {
+              if (event.target.closest('a') == null) onNavigate(item.id);
+            }}
+          >
+            <div className="listingsTable__row__thumb">
+              <ListingPhoto src={listingPictureSrc(item)} className="listingsTable__row__thumbPhoto" />
+            </div>
 
-          <div className="listingsTable__row__title">
-            {isHiddenView ? (
-              <span className="listingsTable__row__title-text" title={item.title}>
-                {item.title}
-              </span>
-            ) : (
-              <Link className="listingsTable__row__title-text" to={`/listings/listing/${item.id}`} title={item.title}>
-                {item.title}
-              </Link>
-            )}
-            {/* Under the headline rather than in front of it. In front, the badge had to give up
+            <div className="listingsTable__row__title">
+              {isHiddenView ? (
+                <span className="listingsTable__row__title-text" title={item.title}>
+                  {item.title}
+                </span>
+              ) : (
+                <Link className="listingsTable__row__title-text" to={`/listings/listing/${item.id}`} title={item.title}>
+                  {item.title}
+                </Link>
+              )}
+              {/* Under the headline rather than in front of it. In front, the badge had to give up
                 its word to leave room for the title, and a warning without a word is a shape. */}
-            {(!item.is_active || item.scam_signals?.length > 0 || item.scam_override != null) && (
-              <div className="listingsTable__row__flags">
-                <ScamBadge listing={item} />
-                {!item.is_active && <span className="listingsTable__row__inactive">{t('listings.cardInactive')}</span>}
-              </div>
-            )}
-          </div>
+              {(!item.is_active || item.scam_signals?.length > 0 || item.scam_override != null) && (
+                <div className="listingsTable__row__flags">
+                  <ScamBadge listing={item} />
+                  {!item.is_active && (
+                    <span className="listingsTable__row__inactive">{t('listings.cardInactive')}</span>
+                  )}
+                </div>
+              )}
+            </div>
 
-          <div className="listingsTable__row__price">
-            {item.price ? (
-              <>
-                <span className="listingsTable__row__amount">
-                  {formatListingPrice(item.price, locale, item.currency)}
-                </span>
-                <span className="listingsTable__row__perSqm">
-                  <PricePerSqmBadge listing={item} />
-                  <AffordabilityChip
-                    verdict={item.affordabilityVerdict}
-                    dealType={item.dealType}
-                    chargesIncluded={rentIncludesCharges(item)}
-                    financeCountry={item.financeCountry}
-                  />
-                  <PriceChangeBadge
-                    currency={item.currency}
-                    price={item.price}
-                    previousPrice={item.previous_price}
-                    changedAt={item.price_changed_at}
-                  />
-                </span>
-              </>
-            ) : (
-              <span className="listingsTable__row__empty">---</span>
-            )}
-          </div>
+            <div className="listingsTable__row__price">
+              {item.price ? (
+                <>
+                  <span className="listingsTable__row__amount">
+                    {formatListingPrice(item.price, locale, item.currency)}
+                  </span>
+                  <span className="listingsTable__row__perSqm">
+                    <PricePerSqmBadge listing={item} />
+                    <AffordabilityChip
+                      verdict={item.affordabilityVerdict}
+                      dealType={item.dealType}
+                      chargesIncluded={rentIncludesCharges(item)}
+                      financeCountry={item.financeCountry}
+                    />
+                    <PriceChangeBadge
+                      currency={item.currency}
+                      price={item.price}
+                      previousPrice={item.previous_price}
+                      changedAt={item.price_changed_at}
+                    />
+                  </span>
+                </>
+              ) : (
+                <span className="listingsTable__row__empty">---</span>
+              )}
+            </div>
 
-          <div className="listingsTable__row__address">
-            {item.address ? (
-              <span className="listingsTable__row__address-text">
-                <IconMapPin size="small" />
-                {item.address}
-              </span>
-            ) : (
-              <span className="listingsTable__row__empty">---</span>
-            )}
-            {/* Under the address rather than in a column of its own: it is the same question, and a
+            <div className="listingsTable__row__address">
+              {item.address ? (
+                <span className="listingsTable__row__address-text">
+                  <IconMapPin size="small" />
+                  {item.address}
+                </span>
+              ) : (
+                <span className="listingsTable__row__empty">---</span>
+              )}
+              {/* Under the address rather than in a column of its own: it is the same question, and a
                 column would be empty for every listing that has not been routed yet. */}
-            <CommuteBadge travelTimes={item.travelTimes} jobId={item.job_id} />
-          </div>
+              <CommuteBadge travelTimes={item.travelTimes} jobId={item.job_id} />
+            </div>
 
-          <div className="listingsTable__row__meta">{item.provider}</div>
+            <div className="listingsTable__row__meta">{item.provider}</div>
 
-          {/* The portal's own publication date, falling back to the day Fredy first saw the
+            {/* The portal's own publication date, falling back to the day Fredy first saw the
               advert - the same expression the grid renders and the same one the default sort
               orders by, so the column cannot disagree with the order it is sorted in. */}
-          <div className="listingsTable__row__date">
-            {timeService.format(item.published_at ?? item.created_at, false, locale)}
-          </div>
+            <div className="listingsTable__row__date">
+              {timeService.format(item.published_at ?? item.created_at, false, locale)}
+            </div>
 
-          {/* Its own column. A state is not a command, and it is the only control here whose width
+            {/* Its own column. A state is not a command, and it is the only control here whose width
               depends on its value - inside the action group it dragged the whole row's columns out
               of line with every other row. */}
-          <div className="listingsTable__row__status" onClick={(e) => e.stopPropagation()}>
-            <StatusControl
-              status={item.status?.status ?? null}
-              compact
-              onChange={(next) => onStatusChange?.(item, next)}
-              onTriggerClick={(e) => e.stopPropagation()}
-            />
-          </div>
+            <div className="listingsTable__row__status" onClick={(e) => e.stopPropagation()}>
+              <StatusControl
+                status={item.status?.status ?? null}
+                compact
+                onChange={(next) => onStatusChange?.(item, next)}
+                onTriggerClick={(e) => e.stopPropagation()}
+              />
+            </div>
 
-          {/* One place that stops the click, instead of one call per button inside. */}
-          <div className="listingsTable__row__actions" onClick={(e) => e.stopPropagation()}>
-            <WatchToggle listing={item} onWatch={onWatch} variant="inline" />
-            <ListingActions
-              listing={item}
-              density="row"
-              isHiddenView={isHiddenView}
-              onApplication={onApplication}
-              onReactivate={onReactivate}
-              onRestore={onRestore}
-              onDelete={onDelete}
-            />
+            {/* One place that stops the click, instead of one call per button inside. */}
+            <div className="listingsTable__row__actions" onClick={(e) => e.stopPropagation()}>
+              <WatchToggle listing={item} onWatch={onWatch} variant="inline" />
+              <ListingActions
+                listing={item}
+                density="row"
+                isHiddenView={isHiddenView}
+                onApplication={onApplication}
+                onReactivate={onReactivate}
+                onRestore={onRestore}
+                onDelete={onDelete}
+                onSoftDelete={onSoftDelete}
+              />
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };
