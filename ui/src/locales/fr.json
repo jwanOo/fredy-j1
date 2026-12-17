@@ -260,6 +260,8 @@
   "listings.filterHidden": "Masquées",
   "listings.filterWatched": "Favoris",
   "listings.filterUnwatched": "Hors favoris",
+  "listings.filterWbsOnly": "WBS uniquement",
+  "listings.filterWbsHelp": "Affiche uniquement les annonces nécessitant un Wohnberechtigungsschein (WBS).",
   "listings.filterStatusPlaceholder": "Statut",
   "listings.filterStatusApplied": "Candidature envoyée",
   "listings.filterStatusRejected": "Refusée",

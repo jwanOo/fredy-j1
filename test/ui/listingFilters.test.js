@@ -472,7 +472,7 @@ describe('listingFilters', () => {
     });
 
     it('reads the key facts after the watch list and before the status', () => {
-      const order = ['watch', ...Object.keys(RANGE_FILTERS), 'place', 'status'];
+      const order = ['watch', 'wbs', ...Object.keys(RANGE_FILTERS), 'place', 'status'];
       const start = FILTER_KEYS.indexOf('watch');
       expect(FILTER_KEYS.slice(start, start + order.length)).toEqual(order);
     });

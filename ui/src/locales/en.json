@@ -260,6 +260,8 @@
   "listings.filterHidden": "Hidden",
   "listings.filterWatched": "Watched",
   "listings.filterUnwatched": "Unwatched",
+  "listings.filterWbsOnly": "WBS only",
+  "listings.filterWbsHelp": "Show only listings that require or accept a Wohnberechtigungsschein (WBS).",
   "listings.filterStatusPlaceholder": "Status",
   "listings.filterStatusApplied": "Applied",
   "listings.filterStatusRejected": "Rejected",

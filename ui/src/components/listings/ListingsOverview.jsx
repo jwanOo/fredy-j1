@@ -95,6 +95,7 @@ const LISTINGS_URL_STATE = {
   // above: the operator is optional here, so half of it is a complete filter on its own.
   mtech: { defaultValue: null, codec: parseString },
   mop: { defaultValue: null, codec: parseString },
+  wbs: { defaultValue: null, codec: parseNullableBoolean },
   hidden: { defaultValue: false, codec: parseNullableBoolean },
 };
 

@@ -50,6 +50,7 @@ export const NEUTRAL = {
   fiber: null,
   mtech: null,
   mop: null,
+  wbs: null,
   hidden: false,
 };
 
@@ -67,6 +68,7 @@ export const FILTER_KEYS = [
   'hidden',
   'active',
   'watch',
+  'wbs',
   'price',
   'sqm',
   'size',
@@ -296,6 +298,7 @@ export function toListingsQuery(values) {
       // Sent only alongside a technology. On its own the server ignores it anyway, but leaving
       // it out of the request keeps the query string honest about what is being asked.
       connectivityMobileOperator: values.mtech == null ? null : values[MOBILE_OPERATOR_KEY],
+      wbsOnlyFilter: values.wbs === true ? true : undefined,
       hiddenOnly: isHiddenView ? true : undefined,
     },
   };
@@ -350,6 +353,7 @@ export function describeActiveFilters(values, { t, jobs = [], providers = [], lo
     hidden: () => t('listings.filterHidden'),
     active: () => (values.active === true ? t('listings.filterActive') : t('listings.filterInactive')),
     watch: () => (values.watch === true ? t('listings.filterWatched') : t('listings.filterUnwatched')),
+    wbs: () => t('listings.filterWbsOnly'),
     price: () => rangeText(values, 'price', money),
     sqm: () => `${rangeText(values, 'sqm', money)}/m²`,
     size: () => `${rangeText(values, 'size', (value) => formatDecimal(value, locale))} m²`,
@@ -427,6 +431,13 @@ export const QUICK_FILTERS = [
     labelKey: 'nav.watchlist',
     isOn: (values) => values.watch === true,
     toggle: (values) => ({ watch: values.watch === true ? null : true, page: 1 }),
+  },
+  {
+    id: 'wbs',
+    key: 'wbs',
+    labelKey: 'listings.filterWbsOnly',
+    isOn: (values) => values.wbs === true,
+    toggle: (values) => ({ wbs: values.wbs === true ? null : true, page: 1 }),
   },
   {
     id: 'applied',

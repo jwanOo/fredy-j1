@@ -260,6 +260,8 @@
   "listings.filterHidden": "Gizli",
   "listings.filterWatched": "Takip edilen",
   "listings.filterUnwatched": "Takip edilmeyen",
+  "listings.filterWbsOnly": "Sadece WBS",
+  "listings.filterWbsHelp": "Yalnızca Wohnberechtigungsschein (WBS) gerektiren veya kabul eden ilanları gösterir.",
   "listings.filterStatusPlaceholder": "Durum",
   "listings.filterStatusApplied": "Başvuruldu",
   "listings.filterStatusRejected": "Reddedildi",

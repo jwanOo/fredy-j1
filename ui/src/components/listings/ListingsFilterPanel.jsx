@@ -112,6 +112,19 @@ export default function ListingsFilterPanel({
           <Radio value="true">{t('listings.filterWatched')}</Radio>
           <Radio value="false">{t('listings.filterUnwatched')}</Radio>
         </RadioGroup>
+
+        <FilterHelp>{t('listings.filterWbsHelp')}</FilterHelp>
+        <RadioGroup
+          type="button"
+          buttonSize="middle"
+          value={values.wbs === true ? 'wbs' : 'all'}
+          onChange={(e) => {
+            onChange({ wbs: e.target.value === 'wbs' ? true : null, page: 1 });
+          }}
+        >
+          <Radio value="all">{t('listings.filterAll')}</Radio>
+          <Radio value="wbs">{t('listings.filterWbsOnly')}</Radio>
+        </RadioGroup>
       </FilterGroup>
 
       <FilterGroup title={t('listings.filterGroupApplication')}>

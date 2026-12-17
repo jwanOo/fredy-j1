@@ -260,6 +260,8 @@
   "listings.filterHidden": "Versteckt",
   "listings.filterWatched": "Beobachtet",
   "listings.filterUnwatched": "Nicht beobachtet",
+  "listings.filterWbsOnly": "Nur WBS",
+  "listings.filterWbsHelp": "Zeigt nur Inserate, die einen Wohnberechtigungsschein (WBS) erfordern oder akzeptieren.",
   "listings.filterStatusPlaceholder": "Status",
   "listings.filterStatusApplied": "Beworben",
   "listings.filterStatusRejected": "Abgelehnt",
